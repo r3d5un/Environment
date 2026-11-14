@@ -19,6 +19,17 @@ Changes to the `dnsmasq.conf` file requires restarting the service.
 sudo systemctl restart dnsmasq
 ```
 
+By default `listen-address` does not just bind the `100.67.63.36` IP address, but also `0.0.0.0:53`. This will collide with the `systemd-resolved` listener on `127.0.0.53:53`, causing the bind to fail. This will prevent the `dnsmasq.service` from starting with an error message saying the address is already in use. `bind-dynamic` re-binds as addresses appear later. The `bind-address` may break if the `dnsmasq` service starts before `tailscaled`, but can be made robust by editing the `systemd` service for `dnsmasq` to always start after the `tailscaled` service.
+
+```bash
+sudo systemctl edit dnsmasq
+```
+
+```ini
+[Unit]
+After=tailscaled.service
+```
+
 ## Tailscale Configuration
 
 In order to take advantage of the DNS server on the homelab a custom nameserver must be added in the Tailscale admin console. Within the DNS settings on Tailscale add a new nameserver, restrict it to a single domain `islandwind.me` and the Tailscale IP address, identical to the `dnsmasq.conf` `listen-address` field. This will cause all DNS queries within the Tailscale network to go to the `dnsmasq` service on the homelab.
