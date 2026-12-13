@@ -2,6 +2,7 @@ all:
   hosts:
     localhost:
       ansible_connection: local
+      ansible_python_interpreter: "/usr/bin/python3"
     homelab:
       ansible_host: 10.0.0.9
       ansible_user: r3d5un
